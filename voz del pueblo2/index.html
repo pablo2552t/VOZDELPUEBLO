@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Voz del Pueblo</title>
+  <style>
+    /* --- VARIABLES DE COLOR Y FUENTES --- */
+    :root {
+      --primary-color: #2e7d32;
+      --primary-dark: #1b5e20;
+      --primary-light: #388e3c;
+      --accent-color: #66bb6a;
+      --text-light: #ffffff;
+      --text-dark: #333333;
+      --bg-light: #f7f9fc;
+      --card-bg: #ffffff;
+      --shadow: 0 5px 15px rgba(0,0,0,0.1);
+      --border-radius: 8px;
+    }
+
+    /* Estilos para el modo oscuro */
+    :root[data-theme="dark"] {
+      --bg-light: #1a1a1a;
+      --card-bg: #2d2d2d;
+      --text-dark: #ffffff;
+      --text-light: #ffffff;
+      --primary-color: #4caf50;
+      --primary-dark: #388e3c;
+      --primary-light: #66bb6a;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    /* --- ENCABEZADO Y NAVEGACIÓN --- */
+    header {
+      background: linear-gradient(45deg, var(--primary-color), var(--primary-light));
+      color: var(--text-light);
+      padding: 1.5em 1em;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+
+    nav {
+      background-color: var(--primary-light);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.5em;
+      padding: 1em;
+    }
+
+    nav a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: bold;
+      padding: 0.5em 1em;
+      border-radius: var(--border-radius);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    nav a:hover, nav a.active-link {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* --- CONTENEDOR Y SECCIONES --- */
+    .container {
+      padding: 2em;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    section {
+      display: none;
+      background: var(--card-bg);
+      padding: 2em;
+      margin-top: 1em;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary-color);
+    }
+
+    section.active {
+      display: block;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- ESTILOS DE FORMULARIO --- */
+    input, textarea, button {
+      display: block;
+      width: 100%;
+      margin: 1em 0;
+      padding: 0.8em;
+      border: 1px solid #ccc;
+      border-radius: var(--border-radius);
+      box-sizing: border-box;
+      font-size: 1em;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 5px rgba(46, 125, 50, 0.5);
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.1s ease;
+    }
+
+    button:hover { background-color: var(--primary-dark); }
+    button:active { transform: scale(0.98); }
+
+    /* --- ESTILOS PARA LISTAS (REPORTES Y NOTICIAS) --- */
+    .lista-items {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .item-card {
+      background-color: #f9f9f9;
+      padding: 1em;
+      margin-bottom: 1em;
+      border-radius: var(--border-radius);
+      border-left: 5px solid var(--accent-color);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .item-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    
+    .item-card strong { color: var(--primary-dark); }
+
+    .noticia-item {
+        background-color: var(--card-bg);
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1em;
+        margin-bottom: 1em;
+        position: relative; /* Agregamos posición relativa */
+    }
+
+    /* Agregamos estilos para el botón eliminar */
+    .btn-eliminar {
+        position: absolute;
+        top: 0.5em;
+        right: 0.5em;
+        background-color: #ff5252;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        font-size: 1.2em;
+    }
+
+    .btn-eliminar:hover {
+        background-color: #ff1744;
+    }
+
+    /* Agregar dentro de la sección de estilos */
+    select {
+        display: block;
+        width: 100%;
+        margin: 1em 0;
+        padding: 0.8em;
+        border: 1px solid #ccc;
+        border-radius: var(--border-radius);
+        box-sizing: border-box;
+        font-size: 1em;
+        background-color: white;
+        cursor: pointer;
+    }
+
+    select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 5px rgba(46, 125, 50, 0.5);
+    }
+
+    .fecha-hora-container {
+      display: flex;
+      gap: 1em;
+      margin-bottom: 1em;
+    }
+
+    .fecha-hora-container input {
+      margin: 0;
+      width: 50%;
+    }
+
+    input[type="date"], input[type="time"] {
+      padding: 0.8em;
+      border: 1px solid #ccc;
+      border-radius: var(--border-radius);
+      font-family: inherit;
+    }
+
+    /* Animaciones para las tarjetas */
+    .noticia-item, .item-card {
+        animation: slideIn 0.3s ease-out;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .noticia-item:hover, .item-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Estilos para el contador de caracteres */
+    .contador-caracteres {
+        text-align: right;
+        color: #666;
+        font-size: 0.9em;
+        margin-top: -0.5em;
+    }
+
+    /* --- ESTILOS PARA MODO OSCURO --- */
+    [data-theme="dark"] {
+      --primary-color: #66bb6a;
+      --primary-dark: #388e3c;
+      --primary-light: #2e7d32;
+      --accent-color: #81c784;
+      --text-light: #ffffff;
+      --text-dark: #333333;
+      --bg-light: #121212;
+      --card-bg: #1e1e1e;
+      --shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    /* --- ESTILOS ADICIONALES --- */
+    .theme-toggle {
+      position: fixed;
+      top: 1em;
+      right: 1em;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: background-color 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--primary-dark);
+    }
+
+    /* Estilos para el contador de caracteres en modo oscuro */
+    [data-theme="dark"] .contador-caracteres {
+      color: #bbb;
+    }
+
+    /* Estilos para las listas en modo oscuro */
+    [data-theme="dark"] .lista-items {
+      background-color: #2c2c2c;
+      border-radius: var(--border-radius);
+      padding: 1em;
+      margin-bottom: 1em;
+    }
+
+    [data-theme="dark"] .item-card {
+      background-color: #3a3a3a;
+      border-left: 5px solid var(--accent-color);
+    }
+
+    [data-theme="dark"] .noticia-item {
+      background-color: #2c2c2c;
+      border-bottom: 1px solid #444;
+    }
+
+    [data-theme="dark"] header {
+      background: linear-gradient(45deg, var(--primary-color), var(--primary-light));
+      color: var(--text-light);
+      padding: 1.5em 1em;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    [data-theme="dark"] nav {
+      background-color: var(--primary-light);
+      border-top: 4px solid var(--primary-color);
+    }
+
+    [data-theme="dark"] nav a {
+      color: var(--text-light);
+    }
+
+    [data-theme="dark"] nav a:hover, [data-theme="dark"] nav a.active-link {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .buscador {
+      margin: 1em 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .buscador input {
+      padding: 0.8em;
+      border: 1px solid #ccc;
+      border-radius: var(--border-radius);
+      width: 100%;
+      max-width: 300px;
+      font-size: 1em;
+      padding-left: 2.5em;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat 0.8em center;
+      background-color: white;
+    }
+
+    .buscador input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 5px rgba(46, 125, 50, 0.5);
+    }
+
+    .theme-switch {
+      position: absolute;
+      top: 1em;
+      right: 1em;
+    }
+
+    .theme-label {
+      cursor: pointer;
+      font-size: 1.5em;
+    }
+
+    #theme-toggle {
+      display: none;
+    }
+
+    /* Estilos para el contenedor de imagen */
+    .imagen-container {
+      display: flex;
+      align-items: center;
+      margin: 1em 0;
+      margin: 1em 0;
+      padding: 1em;
+      border: 2px dashed var(--primary-color);
+      border-radius: var(--border-radius);
+      text-align: center;
+    }
+
+    .btn-imagen {
+      display: inline-block;
+      padding: 0.8em 1.5em;
+      background-color: var(--primary-color);
+      color: white;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-imagen:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .imagen-nombre {
+      display: block;
+      margin-top: 0.5em;
+      font-size: 0.9em;
+      color: var(--text-dark);
+    }
+
+    /* Agregar estilos para prioridad de reportes */
+    .prioridad-alta {
+      border-left-color: #ff5252;
+    }
+
+    .prioridad-media {
+      border-left-color: #ffd740;
+    }
+
+    .prioridad-baja {
+      border-left-color: var(--accent-color);
+    }
+
+    /* Agregar en la sección de estilos */
+    @keyframes loadingPulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    .loading {
+        animation: loadingPulse 1.5s ease-in-out infinite;
+    }
+
+    .btn-loading {
+        position: relative;
+        pointer-events: none;
+    }
+
+    .btn-loading::after {
+        content: '...';
+        position: absolute;
+        right: 1em;
+    }
+
+    /* Estilos para los mensajes */
+    .mensaje {
+      position: fixed;
+      top: 1em;
+      right: 1em;
+      padding: 1em 2em;
+      border-radius: var(--border-radius);
+      background: var(--primary-color);
+      color: white;
+      transform: translateX(120%);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .mensaje-mostrar {
+      transform: translateX(0);
+    }
+
+    .mensaje-exito {
+      background: var(--primary-color);
+    }
+
+    .mensaje-error {
+      background: #ff5252;
+    }
+
+    /* Estilos para el panel de administración */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1em;
+      margin-bottom: 2em;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 1em;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      color: var(--primary-color);
+      margin: 0 0 0.5em 0;
+    }
+
+    .stat-card p {
+      font-size: 2em;
+      margin: 0;
+      color: var(--text-dark);
+    }
+
+    .reportes-admin table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1em;
+    }
+
+    .reportes-admin th,
+    .reportes-admin td {
+      padding: 0.8em;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .reportes-admin th {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-estado {
+      padding: 0.3em 0.8em;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+
+    .btn-estado.pendiente { background-color: #ff5252; color: white; }
+    .btn-estado.proceso { background-color: #ffd740; }
+    .btn-estado.resuelto { background-color: var(--accent-color); color: white; }
+
+    .historia-container {
+        background: var(--card-bg);
+        padding: 2em;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin: 1em 0;
+        line-height: 1.6;
+    }
+
+    .historia-container p {
+        margin-bottom: 1.5em;
+        text-align: justify;
+    }
+
+    .historia-fuente {
+        margin-top: 2em;
+        padding-top: 1em;
+        border-top: 1px solid #ddd;
+        font-size: 0.9em;
+        color: #666;
+    }
+
+    [data-theme="dark"] .historia-fuente {
+        color: #999;
+        border-top-color: #444;
+    }
+
+    /* --- NUEVOS ESTILOS PARA TURISMO --- */
+    /* Estilos para la sección de turismo */
+.turismo-container {
+    display: grid;
+    gap: 2em;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.turismo-card {
+    background: var(--card-bg);
+    padding: 2em;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+}
+
+.turismo-card:hover {
+    transform: translateY(-5px);
+}
+
+.turismo-card h3 {
+    color: var(--primary-color);
+    margin-top: 0;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 0.5em;
+    margin-bottom: 1em;
+}
+
+.atraccion-item {
+    margin-bottom: 2em;
+}
+
+.atraccion-item h4 {
+    color: var(--primary-dark);
+    margin: 0 0 0.5em 0;
+}
+
+.atraccion-item p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.consejos ul {
+    list-style: none;
+    padding: 0;
+}
+
+.consejos li {
+    margin-bottom: 1em;
+    padding-left: 1.5em;
+    position: relative;
+}
+
+.consejos li:before {
+    content: "•";
+    color: var(--primary-color);
+    position: absolute;
+    left: 0;
+}
+
+[data-theme="dark"] .turismo-card {
+    background: var(--card-bg);
+}
+
+/* --- NUEVOS ESTILOS PARA EMERGENCIAS --- */
+.emergencias-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5em;
+    margin-bottom: 2em;
+}
+
+.emergencia-card {
+    background: var(--card-bg);
+    padding: 1.5em;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+}
+
+.emergencia-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+.emergencia-card h3 {
+    color: var(--primary-color);
+    margin-top: 0;
+    font-size: 1.2em;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 0.5em;
+}
+
+.telefono {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin: 0.5em 0;
+}
+
+.direccion, .horario {
+    font-size: 0.9em;
+    color: var(--text-dark);
+    margin: 0.3em 0;
+}
+
+.emergencias-info {
+    background: var(--card-bg);
+    padding: 1.5em;
+    border-radius: var(--border-radius);
+    margin-top: 2em;
+    border-left: 4px solid var(--primary-color);
+}
+
+.emergencias-info ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.emergencias-info li {
+    margin: 0.8em 0;
+    padding-left: 1.5em;
+    position: relative;
+}
+
+.emergencias-info li:before {
+    content: "•";
+    color: var(--primary-color);
+    position: absolute;
+    left: 0;
+}
+
+.equipo-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2em;
+    padding: 1em;
+}
+
+.miembro-card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 1.5em;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+}
+
+.miembro-card:hover {
+    transform: translateY(-5px);
+}
+
+.miembro-card img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin-bottom: 1em;
+    object-fit: cover;
+    border: 3px solid var(--primary-color);
+}
+
+.miembro-card h3 {
+    color: var(--primary-color);
+    margin: 0.5em 0;
+}
+
+.miembro-card .cargo {
+    color: var(--text-dark);
+    font-style: italic;
+    margin: 0;
+    opacity: 0.8;
+}
+
+[data-theme="dark"] .miembro-card {
+    background: var(--card-bg);
+}
+  </style>
+</head>
+<body>
+    <script>
+        // Add session verification
+        window.onload = function() {
+            const userRole = localStorage.getItem('userRole');
+            const userName = localStorage.getItem('userName');
+            
+            if (!userRole || !userName) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Configurar interfaz según el rol
+            configurarInterfazPorRol(userRole);
+            
+            // Mostrar la sección de noticias por defecto
+            mostrarSeccion('noticias', document.querySelector('nav a[onclick*="noticias"]'));
+            
+            // Mostrar mensaje de bienvenida
+            mostrarMensaje('exito', `Bienvenido ${userName}${userRole === 'admin' ? ' (Administrador)' : ''}`);
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <header>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 1em;">
+            <img src="img/logo.png" alt="Logo Voz del Pueblo" style="height: 50px; width: 50px; object-fit: contain;">
+            <h1>Voz del Pueblo</h1>
+        </div>
+    </header>
+
+    <nav id="nav-menu">
+        <a href="#" onclick="mostrarSeccion('noticias', this)" class="active-link">Noticias</a>
+        <a href="#" onclick="mostrarSeccion('historia', this)">Historia</a>
+        <a href="#" onclick="mostrarSeccion('crear-reporte', this)">Crear Reporte</a>
+        <a href="#" onclick="mostrarSeccion('reportes', this)">Ver Reportes</a>
+        <a href="#" onclick="mostrarSeccion('crear-noticia', this)" class="admin-only">Crear Noticia</a>
+        
+        <a href="#" onclick="mostrarSeccion('emergencias', this)">🚨 Emergencias</a>
+        <a href="#" onclick="mostrarSeccion('equipo-gobierno', this)">Equipo de Gobierno</a>
+        <a href="#" onclick="cerrarSesion()" style="margin-left: auto;">Cerrar Sesión</a>
+    </nav>
+
+    <div class="container">
+    <section id="noticias">
+      <h2>Últimas Noticias</h2>
+      <div class="buscador">
+        <input 
+            type="search" 
+            placeholder="Buscar..." 
+            onkeyup="buscarContenido(this, document.getElementById('lista-noticias'))"
+        />
+      </div>
+      <div id="lista-noticias">
+        <div class="noticia-item">
+          <button class="btn-eliminar" onclick="eliminarNoticia(this)">×</button>
+          <span class="fecha">[08/07/2025 10:30 AM]</span>
+          <h3>Nueva jornada de limpieza en el parque central</h3>
+          <p>La comunidad se reunió para una exitosa jornada de limpieza que dejó el parque central en óptimas condiciones.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reportes">
+      <h2>Reportes Comunitarios</h2>
+      <div class="buscador">
+        <input 
+            type="search" 
+            placeholder="Buscar..." 
+            onkeyup="buscarContenido(this, document.getElementById('lista-reportes'))"
+        />
+      </div>
+      <ul id="lista-reportes" class="lista-items">
+        <li class="item-card">📍 <strong>Calle Bolívar sin alumbrado público</strong> - Reportado por Ana P.</li>
+        <li class="item-card">🛠️ <strong>Bache grande en la esquina del mercado</strong> - Reportado por Carlos R.</li>
+      </ul>
+    </section>
+
+    <section id="crear-reporte" class="active">
+      <h2>Crear Nuevo Reporte</h2>
+      <select id="reporte-categoria" required>
+        <option value="">Seleccione el tipo de problema</option>
+        <option value="🛣️">Vías en mal estado</option>
+        <option value="💡">Alumbrado público</option>
+        <option value="💧">Problemas de agua</option>
+        <option value="🚯">Acumulación de basura</option>
+        <option value="🚌">Transporte público</option>
+        <option value="⚡">Servicio eléctrico</option>
+        <option value="📞">Telecomunicaciones</option>
+        <option value="🏥">Servicios de salud</option>
+      </select>
+      <input id="reporte-titulo" type="text" placeholder="Título del reporte" />
+      <textarea id="reporte-descripcion" rows="4" placeholder="Describe el problema detalladamente..."></textarea>
+      <div class="contador-caracteres">
+        <span id="contador-reporte">0</span>/500 caracteres
+      </div>
+      <!-- Agregar en las secciones de crear reporte y crear noticia -->
+      <div class="imagen-container">
+          <label for="imagen" class="btn-imagen">
+              📷 Adjuntar imagen
+              <input type="file" id="imagen" accept="image/*" style="display: none;" />
+          </label>
+          <span class="imagen-nombre"></span>
+      </div>
+      <button onclick="agregarReporte()">Enviar Reporte</button>
+    </section>
+
+    <section id="crear-noticia">
+        <h2>Publicar Nueva Noticia</h2>
+        <div class="fecha-hora-container">
+            <input type="date" id="noticia-fecha" required />
+            <input type="time" id="noticia-hora" required />
+        </div>
+        <select id="noticia-categoria" required>
+            <option value="">Seleccione categoría</option>
+            <option value="🎯 Evento">Evento</option>
+            <option value="📢 Anuncio">Anuncio</option>
+            <option value="⚠️ Importante">Importante</option>
+            <option value="🎉 Celebración">Celebración</option>
+        </select>
+        <input id="noticia-titulo" type="text" placeholder="Título de la noticia" />
+        <textarea id="noticia-descripcion" rows="5" placeholder="Contenido de la noticia..."></textarea>
+        <div class="contador-caracteres">
+          <span id="contador-noticia">0</span>/500 caracteres
+        </div>
+        <!-- Agregar en las secciones de crear reporte y crear noticia -->
+        <div class="imagen-container">
+            <label for="imagen" class="btn-imagen">
+                📷 Adjuntar imagen
+                <input type="file" id="imagen" accept="image/*" style="display: none;" />
+            </label>
+            <span class="imagen-nombre"></span>
+        </div>
+        <button onclick="agregarNoticia()">Publicar Noticia</button>
+    </section>
+
+    <section id="admin-panel">
+        <h2>Panel de Administración</h2>
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Reportes Pendientes</h3>
+                <p id="reportes-pendientes">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Reportes Procesados</h3>
+                <p id="reportes-procesados">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Noticias</h3>
+                <p id="total-noticias">0</p>
+            </div>
+        </div>
+        <h3>Gestión de Reportes</h3>
+        <div class="reportes-admin">
+            <table id="tabla-reportes">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Título</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Se llenará dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="historia">
+    <h2>Historia de la Parroquia Checa</h2>
+    <div class="historia-container">
+        <p>
+            La parroquia Checa, cuyo nombre oficial es San Juan Bautista de Checa, es una parroquia rural del cantón Cuenca, en la provincia del Azuay, Ecuador. Fue fundada oficialmente el 24 de mayo de 1878, durante la presidencia de Ignacio de Veintemilla.
+        </p>
+        <p>
+            Su nombre fue asignado en honor al ilustre prócer de la independencia y Arzobispo de Quito, Dr. José Ignacio de Checa y Barba, quien fue una figura destacada en la historia ecuatoriana. La comunidad se estableció en un territorio que históricamente ha sido fértil y propicio para la agricultura, principal sustento de sus habitantes.
+        </p>
+        <p>
+            Ubicada al noreste de la ciudad de Cuenca, Checa se caracteriza por sus hermosos paisajes andinos y la calidez de su gente. La economía local se basa tradicionalmente en la agricultura, la ganadería y la elaboración de artesanías, como los tejidos de paja toquilla. Culturalmente, la parroquia es conocida por sus vibrantes festividades religiosas, especialmente las celebradas en honor a su patrono, San Juan Bautista, en el mes de junio, que atraen a visitantes de toda la región.
+        </p>
+        <div class="historia-fuente">
+            <p><em>Fuente: GAD Parroquial de Checa / Archivos históricos del Ecuador.</em></p>
+        </div>
+    </div>
+</section>
+
+
+
+        
+</section>
+
+<section id="emergencias">
+    <h2>Contactos de Emergencia</h2>
+    <div class="emergencias-grid">
+        <div class="emergencia-card">
+            <h3>🚓 Policía Nacional</h3>
+            <p class="telefono">911</p>
+            <p class="direccion">UPC Checa: Calle Principal</p>
+            <p class="horario">Atención: 24/7</p>
+        </div>
+        <div class="emergencia-card">
+            <h3>🚑 Centro de Salud</h3>
+            <p class="telefono">07-289-7355</p>
+            <p class="direccion">Av. Central junto al Parque</p>
+            <p class="horario">Lunes a Domingo: 24 horas</p>
+        </div>
+        <div class="emergencia-card">
+            <h3>🚒 Bomberos</h3>
+            <p class="telefono">102</p>
+            <p class="direccion">Estación más cercana: Cuenca</p>
+            <p class="horario">Atención: 24/7</p>
+        </div>
+        <div class="emergencia-card">
+            <h3>⚡ Empresa Eléctrica</h3>
+            <p class="telefono">137</p>
+            <p class="horario">Emergencias: 24/7</p>
+        </div>
+        <div class="emergencia-card">
+            <h3>💧 ETAPA (Agua)</h3>
+            <p class="telefono">134</p>
+            <p class="horario">Reportes: 24/7</p>
+        </div>
+    </div>
+    
+    <div class="emergencias-info">
+        <h3>⚠️ Recomendaciones</h3>
+        <ul>
+            <li>Guarde estos números en su teléfono móvil</li>
+            <li>En caso de emergencia, mantenga la calma y sea claro al comunicarse</li>
+            <li>Identifique los puntos de encuentro en su sector</li>
+            <li>Tenga un plan familiar para emergencias</li>
+        </ul>
+    </div>
+</section>
+
+<section id="equipo-gobierno">
+    <h2>Equipo de Gobierno</h2>
+    <div class="equipo-container">
+        <div class="miembro-card">
+            <img src="assets/placeholder.jpg" alt="Foto miembro">
+            <h3>Rodrigo Chicaiza</h3>
+            <p class="cargo">Presidente</p>
+        </div>
+
+        <div class="miembro-card">
+            <img src="assets/placeholder.jpg" alt="Foto miembro">
+            <h3>Maria Sol Abad</h3>
+            <p class="cargo">Vicepresidenta</p>
+        </div>
+
+        <div class="miembro-card">
+            <img src="assets/placeholder.jpg" alt="Foto miembro">
+            <h3>Janett Nuñez</h3>
+            <p class="cargo">Vocal</p>
+        </div>
+
+        <div class="miembro-card">
+            <img src="assets/placeholder.jpg" alt="Foto miembro">
+            <h3>Edwin Chicaiza</h3>
+            <p class="cargo">Vocal</p>
+        </div>
+
+        <div class="miembro-card">
+            <img src="assets/placeholder.jpg" alt="Foto miembro">
+            <h3>Carlos Pajuña</h3>
+            <p class="cargo">Vocal</p>
+        </div>
+    </div>
+</section>
+  </div>
+
+  <label class="theme-toggle">
+    <input type="checkbox" id="theme-toggle" />
+    <span>🌙</span>
+  </label>
+
+  <script>
+    function cerrarSesion() {
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userName');
+        window.location.href = 'login.html';
+    }
+
+    let userRole = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const userRole = localStorage.getItem('userRole');
+        const userName = localStorage.getItem('userName');
+        
+        if (!userRole || !userName) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // Configurar interfaz basada en el rol
+        configurarInterfazPorRol(userRole);
+        
+        // Mostrar la sección de noticias por defecto
+        mostrarSeccion('noticias', document.querySelector('nav a[onclick*="noticias"]'));
+        
+        // Mostrar mensaje de bienvenida
+        mostrarMensaje('exito', `Bienvenido ${userName}${userRole === 'admin' ? ' (Administrador)' : ''}`);
+    });
+
+    function mostrarSeccion(id, linkActivo) {
+      // Ocultar todas las secciones
+      document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+      
+      // Mostrar la sección seleccionada
+      document.getElementById(id).classList.add("active");
+
+      // Si no es la página de login, actualizar el link activo
+      if (id !== 'login') {
+          document.querySelectorAll("#nav-menu a").forEach(link => link.classList.remove("active-link"));
+          if (linkActivo) {
+              linkActivo.classList.add("active-link");
+          }
+      }
+    }
+
+    function agregarReporte() {
+        const categoria = document.getElementById('reporte-categoria').value;
+        const titulo = document.getElementById('reporte-titulo').value;
+        const descripcion = document.getElementById('reporte-descripcion').value;
+        const fecha = new Date().toLocaleDateString();
+
+        if (!categoria || titulo.trim() === '' || descripcion.trim() === '') {
+            mostrarMensaje('error', 'Por favor, completa todos los campos del reporte.');
+            return;
+        }
+
+        const listaReportes = document.getElementById('lista-reportes');
+        const nuevoReporte = document.createElement('li');
+        const reporteId = 'reporte-' + Date.now(); // Crear ID único
+        nuevoReporte.className = 'item-card';
+        nuevoReporte.id = reporteId;
+        nuevoReporte.innerHTML = `
+            ${categoria} 
+            <strong>${titulo}</strong> - ${descripcion}
+            <span class="estado">🔴 Pendiente</span>
+            <span class="fecha">${fecha}</span>
+        `;
+        listaReportes.prepend(nuevoReporte);
+
+        // Agregar también a la tabla de administración
+        if (document.getElementById('tabla-reportes')) {
+            const tablaReportes = document.getElementById('tabla-reportes').getElementsByTagName('tbody')[0];
+            const nuevaFila = tablaReportes.insertRow(0);
+            nuevaFila.innerHTML = `
+                <td>${fecha}</td>
+                <td>${categoria}</td>
+                <td class="estado">🔴 Pendiente</td>
+                <td>${titulo}</td>
+                <td>
+                    <select onchange="actualizarEstadoReporte('${reporteId}', this.value)">
+                        <option value="🔴 Pendiente" selected>Pendiente</option>
+                        <option value="🟡 En proceso">En proceso</option>
+                        <option value="🟢 Resuelto">Resuelto</option>
+                    </select>
+                </td>
+            `;
+        }
+
+        // Limpiar el formulario
+        document.getElementById('reporte-categoria').value = '';
+        document.getElementById('reporte-titulo').value = '';
+        document.getElementById('reporte-descripcion').value = '';
+        
+        actualizarEstadisticas();
+        mostrarMensaje('exito', '¡Reporte enviado con éxito!');
+        const linkReportes = document.querySelector('nav a[onclick*="reportes"]');
+        mostrarSeccion('reportes', linkReportes);
+    }
+
+    // --- NUEVA FUNCIÓN PARA AGREGAR NOTICIAS ---
+    function agregarNoticia() {
+        const titulo = document.getElementById('noticia-titulo').value;
+        const descripcion = document.getElementById('noticia-descripcion').value;
+        const fecha = document.getElementById('noticia-fecha').value;
+        const hora = document.getElementById('noticia-hora').value;
+        const categoria = document.getElementById('noticia-categoria').value;
+
+        if (titulo.trim() === '' || descripcion.trim() === '' || !fecha || !hora || !categoria) {
+            alert('Por favor, completa todos los campos de la noticia.');
+            return;
+        }
+
+        const fechaHora = new Date(fecha + 'T' + hora);
+        const formatoFecha = fechaHora.toLocaleString('es-EC', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+
+        const listaNoticias = document.getElementById('lista-noticias');
+        const nuevaNoticia = document.createElement('div');
+        nuevaNoticia.className = 'noticia-item';
+        nuevaNoticia.innerHTML = `
+            <button class="btn-eliminar" onclick="eliminarNoticia(this)">×</button>
+            <span class="fecha">[${formatoFecha}]</span>
+            <h3>${titulo}</h3>
+            <p>${descripcion}</p>
+        `;
+
+        listaNoticias.prepend(nuevaNoticia);
+
+        // Limpiar el formulario
+        document.getElementById('noticia-fecha').value = '';
+        document.getElementById('noticia-hora').value = '';
+        document.getElementById('noticia-titulo').value = '';
+        document.getElementById('noticia-descripcion').value = '';
+        document.getElementById('noticia-categoria').value = '';
+
+        mostrarMensaje('exito', '¡Noticia publicada con éxito!');
+        const linkNoticias = document.querySelector('nav a[onclick*="noticias"]');
+        mostrarSeccion('noticias', linkNoticias);
+    }
+
+    function iniciarSesion() {
+        const usuario = document.getElementById('usuario').value;
+        const password = document.getElementById('password').value;
+        userRole = document.getElementById('rol-usuario').value;
+
+        // Validación para administrador
+        if (userRole === 'admin') {
+            if (usuario !== 'pabloadmi255' || password !== 'pablo2007') {
+                mostrarMensaje('error', 'Usuario o contraseña de administrador incorrectos');
+                return;
+            }
+        }
+
+        if (usuario.trim() === '' || password.trim() === '') {
+            mostrarMensaje('error', 'Por favor, completa todos los campos');
+            return;
+        }
+
+        // Mostrar menú de navegación
+        document.getElementById('nav-menu').style.display = 'flex';
+        
+        // Configurar la interfaz según el rol
+        configurarInterfazPorRol();
+        
+        // Redirigir a la página principal
+        const linkNoticias = document.querySelector('nav a[onclick*="noticias"]');
+        mostrarSeccion('noticias', linkNoticias);
+        
+        mostrarMensaje('exito', `Bienvenido ${usuario}${userRole === 'admin' ? ' (Administrador)' : ''}`);
+    }
+
+    function configurarInterfazPorRol(role) {
+        const adminElements = document.querySelectorAll('.admin-only');
+        
+        if (role === 'admin') {
+            adminElements.forEach(el => el.style.display = 'block');
+            // Agregar enlace al panel de administración si no existe
+            if (!document.querySelector('a[onclick*="admin-panel"]')) {
+                document.querySelector('nav').insertAdjacentHTML('beforeend', 
+                    '<a href="#" onclick="mostrarSeccion(\'admin-panel\', this)" class="admin-only">Panel Admin</a>');
+            }
+        } else {
+            adminElements.forEach(el => el.style.display = 'none');
+        }
+    }
+
+    // Agregar la función para eliminar noticias
+    function eliminarNoticia(btn) {
+        if (confirm('¿Estás seguro de que deseas eliminar esta noticia?')) {
+            btn.closest('.noticia-item').remove();
+        }
+    }
+
+    function actualizarEstadoReporte(reporteId, nuevoEstado) {
+    const userRole = localStorage.getItem('userRole');
+    if (userRole !== 'admin') {
+        mostrarMensaje('error', 'No tienes permisos para realizar esta acción');
+        return;
+    }
+
+    // Actualizar en la lista de reportes
+    const reporte = document.getElementById(reporteId);
+    if (reporte) {
+        const estadoSpan = reporte.querySelector('.estado');
+        if (estadoSpan) {
+            estadoSpan.textContent = nuevoEstado;
+        }
+    }
+
+    // Actualizar en la tabla de administración
+    const tablaReportes = document.getElementById('tabla-reportes');
+    if (tablaReportes) {
+        const filas = tablaReportes.getElementsByTagName('tbody')[0].rows;
+        for (let fila of filas) {
+            if (fila.cells[3].textContent === reporte.querySelector('strong').textContent) {
+                fila.cells[2].textContent = nuevoEstado;
+                break;
+            }
+        }
+    }
+
+    actualizarEstadisticas();
+    mostrarMensaje('exito', 'Estado actualizado correctamente');
+}
+
+function actualizarEstadisticas() {
+    if (userRole === 'admin') {
+        const reportes = document.querySelectorAll('.item-card');
+        const noticias = document.querySelectorAll('.noticia-item');
+        
+        let pendientes = 0;
+        let procesados = 0;
+        
+        reportes.forEach(reporte => {
+            const estado = reporte.querySelector('.estado')?.textContent || '';
+            if (estado.includes('🔴')) pendientes++;
+            if (estado.includes('🟢')) procesados++;
+        });
+        
+        document.getElementById('reportes-pendientes').textContent = pendientes;
+        document.getElementById('reportes-procesados').textContent = procesados;
+        document.getElementById('total-noticias').textContent = noticias.length;
+    }
+}
+
+// Contador de caracteres para los textos de reportes y noticias
+    function actualizarContador(id, contadorId) {
+      const texto = document.getElementById(id).value;
+      const contador = document.getElementById(contadorId);
+      contador.innerText = texto.length;
+    }
+
+    document.getElementById('reporte-descripcion').addEventListener('input', () => {
+      actualizarContador('reporte-descripcion', 'contador-reporte');
+    });
+
+    document.getElementById('noticia-descripcion').addEventListener('input', () => {
+      actualizarContador('noticia-descripcion', 'contador-noticia');
+    });
+
+    // Modo oscuro
+    document.getElementById('theme-toggle').addEventListener('change', function() {
+        document.documentElement.setAttribute(
+            'data-theme',
+            this.checked ? 'dark' : 'light'
+        );
+    });
+
+    // Contador de caracteres
+    document.getElementById('noticia-descripcion').addEventListener('input', function() {
+        const contador = document.getElementById('contador');
+        contador.textContent = this.value.length;
+        
+        if (this.value.length > 500) {
+            contador.style.color = '#ff0000';
+            this.value = this.value.substring(0, 500);
+        } else {
+            contador.style.color = '#666';
+        }
+    });
+
+    // Búsqueda en tiempo real para noticias y reportes
+    function buscarContenido(input, contenedor) {
+        const texto = input.value.toLowerCase();
+        const items = contenedor.children;
+        
+        for (let item of items) {
+            const contenido = item.textContent.toLowerCase();
+            item.style.display = contenido.includes(texto) ? 'block' : 'none';
+        }
+    }
+
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const nombreArchivo = this.files[0]?.name || 'No se seleccionó archivo';
+            this.parentElement.nextElementSibling.textContent = nombreArchivo;
+        });
+    });
+
+    // Agregar validación de archivos
+    function validarImagen(file) {
+        const tiposPermitidos = ['image/jpeg', 'image/png', 'image/gif'];
+        const tamañoMaximo = 5 * 1024 * 1024; // 5MB
+
+        if (!tiposPermitidos.includes(file.type)) {
+            alert('Por favor, selecciona una imagen válida (JPG, PNG o GIF)');
+            return false;
+        }
+
+        if (file.size > tamañoMaximo) {
+            alert('La imagen no debe superar los 5MB');
+            return false;
+        }
+
+        return true;
+    }
+
+    // Función para mostrar mensajes
+function mostrarMensaje(tipo, mensaje) {
+    const div = document.createElement('div');
+    div.className = `mensaje mensaje-${tipo}`;
+    div.textContent = mensaje;
+    document.body.appendChild(div);
+    
+    setTimeout(() => {
+        div.classList.add('mensaje-mostrar');
+        setTimeout(() => {
+            div.classList.remove('mensaje-mostrar');
+            setTimeout(() => div.remove(), 300);
+        }, 2500);
+    }, 100);
+}
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

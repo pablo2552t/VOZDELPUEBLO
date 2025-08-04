@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Voz del Pueblo</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #388e3c;
+            --accent-color: #66bb6a;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --bg-light: #f7f9fc;
+            --card-bg: #ffffff;
+            --shadow: 0 5px 15px rgba(0,0,0,0.1);
+            --border-radius: 8px;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', Arial, sans-serif;
+            position: relative;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(6px);
+            z-index: 0;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 420px;
+            max-width: 95vw;
+            background: rgba(255,255,255,0.97);
+            border-radius: 28px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            padding: 3em 2.5em 2.5em 2.5em;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 1.5em;
+        }
+
+        .logo-container {
+            margin-bottom: 1.5em;
+        }
+
+        .logo-container img {
+            width: 140px;
+            height: 140px;
+            margin-bottom: 0.5em;
+        }
+
+        .logo-animado {
+            width: 90px;
+            height: 90px;
+            transition: transform 1s cubic-bezier(.68,-0.55,.27,1.55);
+            transform: scale(0.8) rotate(-10deg);
+            opacity: 0.7;
+        }
+
+        .logo-animado.activo {
+            transform: scale(1.1) rotate(0deg);
+            opacity: 1;
+        }
+
+        .input-group {
+            width: 100%;
+            font-size: 1.2em;
+            margin-bottom: 1.5em;
+            padding: 0.7em 1.2em;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            background: #f7f7f7;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            font-size: 1.5em;
+            margin-right: 0.8em;
+        }
+
+        input[type="text"], input[type="password"] {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 1.1em;
+            flex: 1;
+            padding: 0.7em 0;
+        }
+
+        button, .btn-gradiente {
+            width: 100%;
+            padding: 1em 0;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(90deg, #e94e77 0%, #6ec6ff 100%);
+            color: #fff;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(233,78,119,0.12);
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 1em;
+        }
+
+        button:hover, .btn-gradiente:hover {
+            background: linear-gradient(90deg, #6ec6ff 0%, #e94e77 100%);
+            transform: scale(1.04);
+        }
+
+        .error-message {
+            color: #ff5252;
+            text-align: center;
+            margin-top: 1em;
+            display: none;
+        }
+    </style>
+</head>
+<body style="background: url('img/checa.jpg') center/cover no-repeat; min-height: 100vh;">
+    <div class="login-overlay"></div>
+    <div class="login-container">
+        <div class="logo-container">
+            <img src="img/logo.png" alt="Logo Voz del Pueblo" class="logo-animado">
+        </div>
+        <form id="loginForm" onsubmit="return validarLogin(event)">
+            <div class="input-group">
+                <span class="input-icon">👤</span>
+                <input type="text" id="usuario" placeholder="Usuario" required>
+            </div>
+            <div class="input-group">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="contrasena" placeholder="Contraseña" required>
+            </div>
+            <div class="input-group">
+                <span class="input-icon">⚙️</span>
+                <select id="rol" required style="flex:1; border:none; background:transparent; font-size:1.1em; padding:0.7em 0;">
+                    <option value="">Selecciona tu rol</option>
+                    <option value="admin">Administrador</option>
+                    <option value="usuario">Usuario</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-gradiente">Iniciar Sesión</button>
+        </form>
+    </div>
+    <script>
+        // Animación logo al cargar
+        window.onload = function() {
+            document.querySelector('.logo-animado').classList.add('activo');
+        }
+
+        function validarLogin(event) {
+            event.preventDefault();
+            
+            const usuario = document.getElementById('usuario').value;
+            const password = document.getElementById('contrasena').value;
+            const rol = document.getElementById('rol').value;
+            const errorMessage = document.getElementById('error-message');
+
+            // Validar credenciales de administrador
+            if (rol === 'admin') {
+                if (usuario === 'pabloadmi255' && password === 'pablo2007') {
+                    localStorage.setItem('userRole', 'admin');
+                    localStorage.setItem('userName', usuario);
+                    window.location.href = 'index.html';
+                    return;
+                } else {
+                    errorMessage.textContent = 'Credenciales de administrador incorrectas';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+            }
+
+            // Para usuarios normales
+            if (usuario && password) {
+                localStorage.setItem('userRole', 'usuario');
+                localStorage.setItem('userName', usuario);
+                window.location.href = 'index.html';
+                return;
+            }
+
+            errorMessage.textContent = 'Por favor, completa todos los campos';
+            errorMessage.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
